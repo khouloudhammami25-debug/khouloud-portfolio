@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khouloud Hammami – Quality Specialist</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --rose:    #E8A0BF;
+  --blush:   #F5C6D8;
+  --sage:    #8DB5A0;
+  --mint:    #B8D8CC;
+  --cream:   #FAF7F2;
+  --warm:    #F2EDE6;
+  --deep:    #2C3E35;
+  --mid:     #4A6358;
+  --text:    #2C3830;
+  --muted:   #7A9088;
+  --white:   #FFFFFF;
+  --glow-r:  rgba(232,160,191,0.35);
+  --glow-s:  rgba(141,181,160,0.30);
+  --glass-bg: rgba(255,255,255,0.62);
+  --glass-border: rgba(255,255,255,0.85);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--warm); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--rose), var(--sage)); border-radius: 3px; }
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999; opacity: 0.4;
+}
+
+/* ===== CUSTOM CURSOR ===== */
+#cursor-dot {
+  position: fixed; width: 8px; height: 8px;
+  background: var(--rose); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 12px var(--glow-r), 0 0 24px var(--glow-r);
+  transition: transform 0.05s;
+}
+#cursor-ring {
+  position: fixed; width: 38px; height: 38px;
+  border: 1.5px solid var(--rose); border-radius: 50%;
+  pointer-events: none; z-index: 99998;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 14px var(--glow-r);
+  transition: transform 0.14s cubic-bezier(.25,.46,.45,.94), width 0.2s, height 0.2s, border-color 0.2s;
+  opacity: 0.7;
+}
+
+/* ===== LOADING SCREEN ===== */
+#loader {
+  position: fixed; inset: 0; z-index: 100000;
+  background: linear-gradient(135deg, var(--cream) 0%, var(--warm) 60%, var(--blush) 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-initials {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--sage) 50%, var(--rose) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmerGrad 2s ease infinite;
+  letter-spacing: -2px;
+}
+.loader-bar-wrap {
+  margin-top: 2.5rem;
+  width: 180px; height: 3px;
+  background: rgba(141,181,160,0.2);
+  border-radius: 2px; overflow: hidden;
+}
+.loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--rose), var(--sage), var(--rose));
+  background-size: 200% 100%;
+  animation: loaderFill 2s ease forwards, shimmerBar 1.5s linear infinite;
+  border-radius: 2px;
+}
+@keyframes loaderFill { from { width: 0; } to { width: 100%; } }
+@keyframes shimmerBar { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+@keyframes shimmerGrad { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+/* ===== PARTICLE CANVAS ===== */
+#particle-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  opacity: 0.55;
+}
+
+/* ===== NAVBAR ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  height: 70px; display: flex; align-items: center; justify-content: space-between;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 4px 32px rgba(141,181,160,0.12);
+  transform: translateY(-100%);
+  animation: navSlide 0.8s 2.3s cubic-bezier(.23,1,.32,1) forwards;
+}
+@keyframes navSlide { to { transform: translateY(0); } }
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 1.15rem;
+  color: var(--deep);
+  letter-spacing: -0.5px;
+}
+.nav-logo span { color: var(--rose); }
+.nav-links { display: flex; gap: 2.2rem; list-style: none; }
+.nav-links a {
+  font-size: 0.875rem; font-weight: 500;
+  color: var(--mid); text-decoration: none;
+  position: relative; padding-bottom: 3px;
+  transition: color 0.2s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1.5px;
+  background: linear-gradient(90deg, var(--rose), var(--sage));
+  transition: width 0.3s cubic-bezier(.23,1,.32,1);
+}
+.nav-links a:hover { color: var(--deep); }
+.nav-links a:hover::after { width: 100%; }
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.nav-toggle span { width: 24px; height: 2px; background: var(--mid); border-radius: 2px; transition: 0.3s; }
+
+/* ===== SECTIONS COMMON ===== */
+section { position: relative; z-index: 1; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem); }
+.section-label {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--rose); margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800; color: var(--deep);
+  line-height: 1.1; margin-bottom: 1rem;
+}
+.section-title span {
+  background: linear-gradient(135deg, var(--rose), var(--sage));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== HERO SECTION ===== */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  background: linear-gradient(135deg, var(--cream) 0%, #EEF5F1 40%, var(--warm) 70%, #F7EBF2 100%);
+  padding: 100px 0 60px;
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+.hero-left { animation: fadeUp 0.9s 2.6s both; }
+.availability-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(141,181,160,0.15);
+  border: 1px solid rgba(141,181,160,0.4);
+  color: var(--mid); font-size: 0.8rem; font-weight: 600;
+  padding: 6px 16px; border-radius: 100px;
+  margin-bottom: 1.75rem;
+}
+.availability-tag::before {
+  content: '';
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px rgba(141,181,160,0.3);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 3px rgba(141,181,160,0.3)} 50%{box-shadow:0 0 0 6px rgba(141,181,160,0.1)} }
+.hero-name {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  font-weight: 800; line-height: 1.05;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--deep) 0%, var(--rose) 40%, var(--sage) 70%, var(--deep) 100%);
+  background-size: 300% 300%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmerGrad 4s ease infinite;
+}
+.hero-role {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--muted); font-weight: 400;
+  margin-bottom: 2rem;
+}
+.hero-role strong { color: var(--mid); font-weight: 600; }
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--rose), #D08BAF);
+  color: white; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 600;
+  padding: 14px 28px; border-radius: 50px;
+  text-decoration: none; border: none; cursor: pointer;
+  box-shadow: 0 8px 30px var(--glow-r);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px var(--glow-r); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent;
+  color: var(--mid); font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 600;
+  padding: 13px 27px; border-radius: 50px;
+  text-decoration: none; border: 1.5px solid rgba(141,181,160,0.5);
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.btn-secondary:hover { background: rgba(141,181,160,0.1); border-color: var(--sage); transform: translateY(-3px); }
+
+/* 3D CARD */
+.hero-right {
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeUp 0.9s 2.8s both;
+}
+.card-scene { perspective: 900px; }
+.floating-card {
+  width: 300px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(141,181,160,0.2), 0 8px 20px rgba(232,160,191,0.15);
+  animation: float3d 6s ease-in-out infinite;
+}
+@keyframes float3d {
+  0%,100%{ transform: rotateY(-8deg) rotateX(4deg) translateY(0); }
+  33%{ transform: rotateY(5deg) rotateX(-3deg) translateY(-12px); }
+  66%{ transform: rotateY(-3deg) rotateX(6deg) translateY(-6px); }
+}
+.card-orb {
+  position: absolute; width: 200px; height: 200px;
+  background: radial-gradient(circle, var(--glow-r) 0%, var(--glow-s) 50%, transparent 80%);
+  border-radius: 50%; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  filter: blur(30px); z-index: -1;
+  animation: orbPulse 4s ease-in-out infinite;
+}
+@keyframes orbPulse { 0%,100%{opacity:0.6;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.2)} }
+.card-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--sage));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+  color: white; margin: 0 auto 1rem;
+  box-shadow: 0 8px 25px var(--glow-r);
+}
+.card-name { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--deep); }
+.card-role { font-size: 0.78rem; color: var(--muted); margin-top: 4px; margin-bottom: 1.5rem; }
+.card-ring {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 320px; height: 320px; border-radius: 50%;
+  border: 1px dashed rgba(141,181,160,0.35);
+  pointer-events: none;
+}
+.card-stats { display: flex; justify-content: space-around; gap: 1rem; border-top: 1px solid rgba(141,181,160,0.2); padding-top: 1.25rem; }
+.stat-item { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--deep); }
+.stat-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
+
+/* ===== MARQUEE ===== */
+.marquee-section {
+  padding: 2rem 0;
+  background: linear-gradient(90deg, var(--mint) 0%, var(--blush) 50%, var(--mint) 100%);
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex; gap: 3rem;
+  animation: marqueeScroll 22s linear infinite;
+  white-space: nowrap;
+}
+@keyframes marqueeScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.marquee-item {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: white; opacity: 0.85;
+  display: flex; align-items: center; gap: 12px;
+}
+.marquee-item::before { content: '✦'; font-size: 0.6rem; opacity: 0.7; }
+
+/* ===== SKILLS ===== */
+#skills {
+  padding: 100px 0;
+  background: linear-gradient(180deg, var(--warm) 0%, var(--cream) 100%);
+}
+.skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; margin-top: 3rem; }
+.skill-item { margin-bottom: 1.25rem; }
+.skill-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.skill-name { font-size: 0.875rem; font-weight: 600; color: var(--deep); }
+.skill-pct { font-size: 0.8rem; color: var(--muted); }
+.skill-bar-bg {
+  height: 7px; background: rgba(141,181,160,0.15);
+  border-radius: 4px; overflow: hidden;
+}
+.skill-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--rose), var(--sage));
+  border-radius: 4px;
+  transition: width 1.2s cubic-bezier(.23,1,.32,1);
+  position: relative; overflow: hidden;
+}
+.skill-bar::after {
+  content: '';
+  position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  animation: shimmerSweep 2.5s ease 1.5s forwards;
+}
+@keyframes shimmerSweep { 0%{left:-100%} 100%{left:200%} }
+
+/* CHIP CLOUD */
+.chips-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--deep); margin: 3rem 0 1.25rem;
+}
+.chip-cloud { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.chip {
+  font-size: 0.78rem; font-weight: 600;
+  padding: 7px 16px; border-radius: 100px;
+  cursor: default;
+  transition: transform 0.25s cubic-bezier(.23,1,.32,1), box-shadow 0.25s;
+}
+.chip:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(141,181,160,0.25); }
+.chip-rose { background: rgba(232,160,191,0.18); color: #B56A8A; border: 1px solid rgba(232,160,191,0.35); }
+.chip-sage { background: rgba(141,181,160,0.18); color: var(--mid); border: 1px solid rgba(141,181,160,0.35); }
+.chip-warm { background: rgba(242,237,230,0.8); color: var(--muted); border: 1px solid rgba(200,190,180,0.4); }
+
+/* ===== EXPERIENCE ===== */
+#experience {
+  padding: 100px 0;
+  background: var(--cream);
+}
+.timeline { margin-top: 3rem; position: relative; padding-left: 2rem; }
+.timeline::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, var(--rose) 0%, var(--sage) 50%, var(--blush) 100%);
+  border-radius: 1px;
+}
+.timeline-item {
+  position: relative; margin-bottom: 2.5rem;
+  opacity: 0; transform: translateX(-30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.timeline-item.visible { opacity: 1; transform: translateX(0); }
+.timeline-dot {
+  position: absolute; left: -2.55rem; top: 1.2rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--sage));
+  box-shadow: 0 0 0 4px rgba(232,160,191,0.2);
+}
+.exp-card {
+  background: var(--white);
+  border: 1px solid rgba(141,181,160,0.18);
+  border-radius: 20px; padding: 1.75rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.exp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(141,181,160,0.18), 0 4px 15px var(--glow-r);
+}
+.exp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.exp-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--deep); }
+.exp-date {
+  font-size: 0.75rem; font-weight: 600;
+  background: rgba(141,181,160,0.15); color: var(--mid);
+  padding: 4px 12px; border-radius: 100px;
+  white-space: nowrap;
+}
+.exp-company { font-size: 0.85rem; color: var(--rose); font-weight: 600; margin-bottom: 0.25rem; }
+.exp-location { font-size: 0.78rem; color: var(--muted); margin-bottom: 1rem; }
+.exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.exp-bullets li { font-size: 0.84rem; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+.exp-bullets li::before { content: '→'; color: var(--rose); flex-shrink: 0; margin-top: 1px; }
+.badge-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+.badge {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 4px 11px; border-radius: 100px;
+  background: rgba(232,160,191,0.15); color: #B56A8A;
+  border: 1px solid rgba(232,160,191,0.3);
+}
+.badge.sage { background: rgba(141,181,160,0.15); color: var(--mid); border-color: rgba(141,181,160,0.3); }
+
+/* ===== EDUCATION ===== */
+#education {
+  padding: 100px 0;
+  background: linear-gradient(180deg, var(--warm) 0%, var(--cream) 100%);
+}
+.edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+.edu-card {
+  background: var(--white); border-radius: 20px;
+  border: 1px solid rgba(141,181,160,0.18);
+  padding: 1.75rem;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
+}
+.edu-card.visible { opacity: 1; transform: translateY(0); }
+.edu-card:hover { box-shadow: 0 16px 50px rgba(141,181,160,0.16); }
+.edu-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(232,160,191,0.25), rgba(141,181,160,0.25));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: 1rem;
+}
+.edu-degree { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--deep); margin-bottom: 0.3rem; }
+.edu-school { font-size: 0.82rem; color: var(--rose); font-weight: 600; margin-bottom: 0.2rem; }
+.edu-year { font-size: 0.78rem; color: var(--muted); }
+
+/* ===== LANGUAGES ===== */
+#languages {
+  padding: 60px 0;
+  background: var(--cream);
+}
+.lang-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.lang-badge {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--white); border-radius: 18px;
+  border: 1px solid rgba(141,181,160,0.2);
+  padding: 1.25rem 2rem;
+  min-width: 130px; text-align: center;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s;
+}
+.lang-badge.visible { opacity: 1; transform: translateY(0); }
+.lang-badge:hover { box-shadow: 0 12px 35px rgba(141,181,160,0.18); }
+.lang-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--deep); margin-bottom: 0.3rem; }
+.lang-level {
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+  padding: 3px 12px; border-radius: 100px;
+}
+.lang-native { background: rgba(232,160,191,0.2); color: #B56A8A; }
+.lang-bilingual { background: rgba(141,181,160,0.2); color: var(--mid); }
+.lang-fluent { background: rgba(184,216,204,0.35); color: var(--mid); }
+.lang-beginner { background: rgba(242,237,230,0.8); color: var(--muted); border: 1px solid rgba(200,190,180,0.4); }
+
+/* ===== CERTIFICATIONS ===== */
+#certifications {
+  padding: 80px 0;
+  background: linear-gradient(180deg, var(--cream) 0%, var(--warm) 100%);
+}
+.cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; margin-top: 2.5rem; }
+.cert-card {
+  background: var(--white); border-radius: 16px;
+  border-left: 3px solid var(--rose);
+  padding: 1.25rem 1.5rem;
+  opacity: 0; transform: translateX(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s;
+}
+.cert-card.visible { opacity: 1; transform: translateX(0); }
+.cert-card:hover { box-shadow: 0 10px 30px rgba(232,160,191,0.15); }
+.cert-name { font-size: 0.85rem; font-weight: 600; color: var(--deep); margin-bottom: 0.25rem; }
+.cert-year { font-size: 0.75rem; color: var(--muted); }
+
+/* ===== CONTACT ===== */
+#contact {
+  padding: 100px 0;
+  background: linear-gradient(135deg, var(--cream) 0%, #EEF5F1 50%, var(--warm) 100%);
+}
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; }
+.contact-card {
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--white); border-radius: 16px;
+  border: 1px solid rgba(141,181,160,0.2);
+  padding: 1.1rem 1.5rem; margin-bottom: 1rem;
+  opacity: 0; transform: translateX(-20px);
+  transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s;
+}
+.contact-card.visible { opacity: 1; transform: translateX(0); }
+.contact-card:hover { transform: translateX(8px); box-shadow: 0 8px 25px rgba(141,181,160,0.18); }
+.contact-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(232,160,191,0.2), rgba(141,181,160,0.2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.contact-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.contact-value { font-size: 0.88rem; color: var(--deep); font-weight: 500; }
+
+/* RIPPLE AVATAR */
+.contact-right { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ripple-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 180px; height: 180px; }
+.ripple-ring {
+  position: absolute; width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid var(--rose);
+  opacity: 0;
+  animation: rippleExpand 3s ease-out infinite;
+}
+.ripple-ring:nth-child(2) { animation-delay: 1s; }
+.ripple-ring:nth-child(3) { animation-delay: 2s; }
+@keyframes rippleExpand { 0%{transform:scale(0.5);opacity:0.5} 100%{transform:scale(1.6);opacity:0} }
+.ripple-avatar {
+  position: relative; z-index: 1;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose), var(--sage));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+  color: white; box-shadow: 0 12px 40px var(--glow-r);
+}
+.contact-tagline {
+  font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+  color: var(--deep); text-align: center; margin-top: 1.5rem;
+}
+.contact-sub { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 0.5rem; }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center; padding: 2.5rem;
+  font-size: 0.8rem; color: var(--muted);
+  border-top: 1px solid rgba(141,181,160,0.15);
+  background: var(--warm);
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .hero-right { order: -1; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .contact-right { margin-top: 2rem; }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .nav-toggle { display: flex; }
+  .nav-links.open { 
+    display: flex; flex-direction: column; gap: 1.25rem;
+    position: fixed; top: 70px; left: 0; right: 0;
+    background: var(--glass-bg); backdrop-filter: blur(18px);
+    padding: 2rem; border-bottom: 1px solid var(--glass-border);
+  }
+  .floating-card { width: 260px; }
+  .card-ring { width: 280px; height: 280px; }
+  @keyframes float3d {
+    0%,100%{ transform: rotateY(-4deg) rotateX(2deg) translateY(0); }
+    50%{ transform: rotateY(3deg) rotateX(-2deg) translateY(-8px); }
+  }
+}
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-initials">KH</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Khouloud <span>H.</span></div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-toggle" id="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="availability-tag">Available for new opportunities</div>
+        <h1 class="hero-name">Khouloud<br>Hammami</h1>
+        <p class="hero-role">
+          <strong>Customer Quality Complaint Specialist</strong><br>
+          Sartorius Stedim Biotech · Tunis, Tunisia
+        </p>
+        <div class="hero-btns">
+          <a href="#contact" class="btn-primary">Get in Touch ↗</a>
+          <a href="#experience" class="btn-secondary">View Experience</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="card-scene">
+          <div class="floating-card">
+            <div class="card-orb"></div>
+            <div class="card-ring"></div>
+            <div class="card-avatar">KH</div>
+            <div class="card-name">Khouloud Hammami</div>
+            <div class="card-role">Quality & Compliance Specialist</div>
+            <div class="card-stats">
+              <div class="stat-item">
+                <div class="stat-num">4.2+</div>
+                <div class="stat-lbl">Years Exp.</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">4</div>
+                <div class="stat-lbl">Languages</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">ISO</div>
+                <div class="stat-lbl">Certified</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-track">
+    <span class="marquee-item">Sartorius Stedim Biotech</span>
+    <span class="marquee-item">ISO 9001 · ISO 13485 · ISO 14001</span>
+    <span class="marquee-item">Customer Quality Complaints</span>
+    <span class="marquee-item">CAPA Management</span>
+    <span class="marquee-item">8D · Ishikawa Methods</span>
+    <span class="marquee-item">Root Cause Analysis</span>
+    <span class="marquee-item">GMP Compliance</span>
+    <span class="marquee-item">SAP Software</span>
+    <span class="marquee-item">Sartorius Stedim Biotech</span>
+    <span class="marquee-item">ISO 9001 · ISO 13485 · ISO 14001</span>
+    <span class="marquee-item">Customer Quality Complaints</span>
+    <span class="marquee-item">CAPA Management</span>
+    <span class="marquee-item">8D · Ishikawa Methods</span>
+    <span class="marquee-item">Root Cause Analysis</span>
+    <span class="marquee-item">GMP Compliance</span>
+    <span class="marquee-item">SAP Software</span>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Expertise</div>
+      <h2 class="section-title">Skills & <span>Competencies</span></h2>
+    </div>
+    <div class="skills-grid">
+      <div>
+        <div class="skill-item reveal" style="transition-delay:0.1s">
+          <div class="skill-header"><span class="skill-name">Customer Complaint Resolution</span><span class="skill-pct">95%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="95"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.15s">
+          <div class="skill-header"><span class="skill-name">Quality Compliance & Auditing</span><span class="skill-pct">90%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="90"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.2s">
+          <div class="skill-header"><span class="skill-name">Root Cause Analysis (8D, Ishikawa)</span><span class="skill-pct">88%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.25s">
+          <div class="skill-header"><span class="skill-name">CAPA Implementation</span><span class="skill-pct">90%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="90"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.3s">
+          <div class="skill-header"><span class="skill-name">ISO Standards (9001, 13485, 14001)</span><span class="skill-pct">92%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="92"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-item reveal" style="transition-delay:0.15s">
+          <div class="skill-header"><span class="skill-name">SAP Software</span><span class="skill-pct">80%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="80"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.2s">
+          <div class="skill-header"><span class="skill-name">Scientific Research & Analysis</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.25s">
+          <div class="skill-header"><span class="skill-name">Microsoft Office (Word/PPT/Excel)</span><span class="skill-pct">88%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.3s">
+          <div class="skill-header"><span class="skill-name">KPI Monitoring & Reporting</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div>
+        </div>
+        <div class="skill-item reveal" style="transition-delay:0.35s">
+          <div class="skill-header"><span class="skill-name">Audit Leadership</span><span class="skill-pct">82%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="82"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="chips-title">Tech & Tools</div>
+      <div class="chip-cloud">
+        <span class="chip chip-rose">SAP</span>
+        <span class="chip chip-sage">ISO 9001:2015</span>
+        <span class="chip chip-rose">ISO 13485</span>
+        <span class="chip chip-sage">ISO 14001</span>
+        <span class="chip chip-warm">GMP</span>
+        <span class="chip chip-rose">8D Methodology</span>
+        <span class="chip chip-sage">Ishikawa</span>
+        <span class="chip chip-warm">CAPA</span>
+        <span class="chip chip-rose">Microsoft Excel</span>
+        <span class="chip chip-sage">Microsoft PowerPoint</span>
+        <span class="chip chip-warm">Microsoft Word</span>
+        <span class="chip chip-rose">Root Cause Analysis</span>
+        <span class="chip chip-sage">SOP Development</span>
+        <span class="chip chip-warm">ELISA</span>
+        <span class="chip chip-rose">Flow Cytometry</span>
+        <span class="chip chip-sage">Immunostaining</span>
+        <span class="chip chip-warm">CISH</span>
+        <span class="chip chip-rose">Microtome</span>
+        <span class="chip chip-sage">Lab Documentation</span>
+        <span class="chip chip-warm">Protein Purification</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Career</div>
+      <h2 class="section-title">Work <span>Experience</span></h2>
+    </div>
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-card">
+          <div class="exp-top">
+            <div class="exp-title">Customer Quality Complaint Specialist</div>
+            <span class="exp-date">2022 – Present</span>
+          </div>
+          <div class="exp-company">Sartorius Stedim Biotech</div>
+          <div class="exp-location">📍 Ben Arous, Tunis · Full-time · 4 yrs 2 mos</div>
+          <ul class="exp-bullets">
+            <li>Efficiently document and resolve customer complaints to ensure satisfaction.</li>
+            <li>Coordinate the safe return of product samples with clear customer communication.</li>
+            <li>Lead quality investigations using 8D, Ishikawa and other methodologies.</li>
+            <li>Identify root causes and implement corrective actions (CAPA) to prevent recurrence.</li>
+            <li>Develop comprehensive reports and provide timely updates to customers.</li>
+            <li>Enhance data exchange and quality assurance through active team collaboration.</li>
+          </ul>
+          <div class="badge-chips">
+            <span class="badge">Complaint Management</span>
+            <span class="badge sage">CAPA</span>
+            <span class="badge">8D / Ishikawa</span>
+            <span class="badge sage">Root Cause Analysis</span>
+            <span class="badge">Customer Relations</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-card">
+          <div class="exp-top">
+            <div class="exp-title">Quality System: Compliance Specialist</div>
+            <span class="exp-date">Mar – Jul 2022</span>
+          </div>
+          <div class="exp-company">Sartorius Stedim Biotech</div>
+          <div class="exp-location">📍 Ben Arous, Tunis · Full-time · 4 mos</div>
+          <ul class="exp-bullets">
+            <li>Led customer audits from planning through execution, including CAPA development.</li>
+            <li>Ensured adherence to ISO standards (GMP, ISO 9001, ISO 13485, ISO 14001).</li>
+            <li>Oversaw CAPA implementation and reporting to resolve compliance issues.</li>
+            <li>Analyzed KPIs from customer audits to identify trends and drive improvements.</li>
+            <li>Developed and reviewed SOPs to maintain compliance documentation.</li>
+            <li>Conducted internal audits to assess compliance and uncover improvement opportunities.</li>
+          </ul>
+          <div class="badge-chips">
+            <span class="badge sage">ISO 9001</span>
+            <span class="badge sage">ISO 13485</span>
+            <span class="badge sage">ISO 14001</span>
+            <span class="badge">GMP</span>
+            <span class="badge">Audit Leadership</span>
+            <span class="badge sage">KPI Monitoring</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-card">
+          <div class="exp-top">
+            <div class="exp-title">Master's Thesis Intern – Immuno-Histochemistry</div>
+            <span class="exp-date">Jun 2021 – Jan 2022</span>
+          </div>
+          <div class="exp-company">Salah AZAIEZ Institute of Tunis</div>
+          <div class="exp-location">📍 Tunis</div>
+          <ul class="exp-bullets">
+            <li>Research: Triple-Positive Breast Carcinoma – Anatomopathological Characteristics & Neoadjuvant Chemotherapy Response.</li>
+            <li>Collected and processed tissue samples for histological analysis.</li>
+            <li>Performed microtome cuts, slide staining, immunostaining and CISH for tumor evaluation.</li>
+            <li>Implemented hygiene and safety protocols; operated automated systems.</li>
+          </ul>
+          <div class="badge-chips">
+            <span class="badge">Histopathology</span>
+            <span class="badge sage">Immunostaining</span>
+            <span class="badge">CISH</span>
+            <span class="badge sage">Research</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-card">
+          <div class="exp-top">
+            <div class="exp-title">Voluntary Intern – Biochemistry & Immunology</div>
+            <span class="exp-date">2020 – 2021</span>
+          </div>
+          <div class="exp-company">Main Military Instruction Hospital of Tunis</div>
+          <div class="exp-location">📍 Tunis</div>
+          <ul class="exp-bullets">
+            <li>Biochemistry: Prepared solutions/buffers, conducted enzyme assays, assisted in protein purification.</li>
+            <li>Immunology: Prepared reagents, assisted with ELISA and flow cytometry, maintained records.</li>
+          </ul>
+          <div class="badge-chips">
+            <span class="badge sage">ELISA</span>
+            <span class="badge sage">Flow Cytometry</span>
+            <span class="badge">Biochemistry</span>
+            <span class="badge">Protein Purification</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Academic Background</div>
+      <h2 class="section-title">Education & <span>Training</span></h2>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="edu-icon">🧬</div>
+        <div class="edu-degree">Master's in Genetics, Immunology & Innovative Applications</div>
+        <div class="edu-school">Faculty of Sciences, Tunis El Manar University</div>
+        <div class="edu-year">2019 – 2022 · Research Track</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-icon">🔬</div>
+        <div class="edu-degree">Bachelor's in Molecular & Cellular Biology</div>
+        <div class="edu-school">Faculty of Sciences, Tunis El Manar University</div>
+        <div class="edu-year">2016 – 2019</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-icon">📋</div>
+        <div class="edu-degree">High School Diploma – Experimental Sciences</div>
+        <div class="edu-school">Mahmoud EL MESSAIDI High School, El Fahs</div>
+        <div class="edu-year">2015 – 2016</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-icon">🏆</div>
+        <div class="edu-degree">ISO 9001:2015 Certification</div>
+        <div class="edu-school">GROUPAXION · Sartorius</div>
+        <div class="edu-year">October 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section id="languages">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Communication</div>
+      <h2 class="section-title">Language <span>Proficiency</span></h2>
+    </div>
+    <div class="lang-grid">
+      <div class="lang-badge">
+        <div class="lang-name">Arabic</div>
+        <span class="lang-level lang-native">Native</span>
+      </div>
+      <div class="lang-badge">
+        <div class="lang-name">French</div>
+        <span class="lang-level lang-bilingual">Bilingual</span>
+      </div>
+      <div class="lang-badge">
+        <div class="lang-name">English</div>
+        <span class="lang-level lang-fluent">Fluent</span>
+      </div>
+      <div class="lang-badge">
+        <div class="lang-name">German</div>
+        <span class="lang-level lang-beginner">Beginner</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Credentials</div>
+      <h2 class="section-title">Certifications & <span>Participation</span></h2>
+    </div>
+    <div class="cert-grid">
+      <div class="cert-card">
+        <div class="cert-name">ISO 9001:2015 Certification – GROUPAXION at Sartorius</div>
+        <div class="cert-year">October 2024</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Seminar "Biology Recruits" – Enacrus, Faculty of Sciences Tunis</div>
+        <div class="cert-year">April 2021</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Digital Marketing Certificate – ATDocs with Mr. Ahmed BEN ATTIA</div>
+        <div class="cert-year">January 2021</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">HP Life: Social Enterprise Creation & Social Media Marketing</div>
+        <div class="cert-year">November 2020</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Neurogenetics Seminar – Online Course</div>
+        <div class="cert-year">September 2020</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Vice President Academy – JCI Tunis, Nabeul & Zaghouan</div>
+        <div class="cert-year">February 2019</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">2nd Cancer Immunology Course – Tunisian Association for Cancer Control</div>
+        <div class="cert-year">November 2018</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Microorganisms Day – IRD, LMBA, FST</div>
+        <div class="cert-year">February 2018</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">Microsoft PowerPoint/Excel 2013 – IDC Club & Mentor Nations</div>
+        <div class="cert-year">March 2017</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-name">First Aid Training – AVPC Bizerte</div>
+        <div class="cert-year">February 2017</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Let's Connect</div>
+      <h2 class="section-title">Get in <span>Touch</span></h2>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-card">
+          <div class="contact-icon">📧</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">khouloud.hammami25@gmail.com</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Phone</div>
+            <div class="contact-value">+216 25 148 258</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-value">Tunis, Tunisia</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">💼</div>
+          <div>
+            <div class="contact-label">LinkedIn</div>
+            <div class="contact-value">linkedin.com/in/khouloud-hammami-876020173</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">✅</div>
+          <div>
+            <div class="contact-label">Status</div>
+            <div class="contact-value">Open to new opportunities</div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-right">
+        <div class="ripple-wrap">
+          <div class="ripple-ring"></div>
+          <div class="ripple-ring"></div>
+          <div class="ripple-ring"></div>
+          <div class="ripple-avatar">KH</div>
+        </div>
+        <div class="contact-tagline">Ready to make an impact</div>
+        <div class="contact-sub">Quality specialist passionate about driving<br>continuous improvement & customer satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Khouloud Hammami · Crafted with care · Tunis, Tunisia</p>
+</footer>
+
+<script>
+/* ===== LOADER ===== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2200);
+});
+
+/* ===== CURSOR ===== */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button, .chip, .exp-card, .edu-card, .contact-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width = '60px'; ring.style.height = '60px'; ring.style.borderColor = 'var(--sage)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width = '38px'; ring.style.height = '38px'; ring.style.borderColor = 'var(--rose)'; });
+});
+
+/* ===== PARTICLES ===== */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const COLORS = ['#E8A0BF','#8DB5A0','#B8D8CC','#F5C6D8'];
+function Particle() {
+  this.x = Math.random() * W; this.y = Math.random() * H;
+  this.vx = (Math.random()-0.5)*0.5; this.vy = (Math.random()-0.5)*0.5;
+  this.r = Math.random()*4.2+1;
+  this.c = COLORS[Math.floor(Math.random()*COLORS.length)];
+}
+Particle.prototype.update = function() {
+  this.x += this.vx; this.y += this.vy;
+  if(this.x<0||this.x>W) this.vx*=-1;
+  if(this.y<0||this.y>H) this.vy*=-1;
+};
+for(let i=0;i<90;i++) particles.push(new Particle());
+function drawParticles() {
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<particles.length;i++) {
+    particles[i].update();
+    ctx.beginPath();
+    ctx.arc(particles[i].x, particles[i].y, particles[i].r, 0, Math.PI*2);
+    ctx.fillStyle = particles[i].c;
+    ctx.globalAlpha = 0.6;
+    ctx.fill();
+    for(let j=i+1;j<particles.length;j++) {
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = particles[i].c;
+        ctx.globalAlpha = (1-d/130)*0.18;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ===== SCROLL REVEAL ===== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .timeline-item, .edu-card, .lang-badge, .cert-card, .contact-card').forEach(el => observer.observe(el));
+
+/* ===== SKILL BARS ===== */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const bar = e.target;
+      setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      barObserver.unobserve(bar);
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.skill-bar').forEach(bar => barObserver.observe(bar));
+</script>
+</body>
+</html>
